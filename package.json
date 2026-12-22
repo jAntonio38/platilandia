@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "check:foods": "tsx scripts/check-foods.ts",
     "check:barcode": "tsx scripts/check-barcode.ts",
+    "check:server": "tsx scripts/check-server.ts",
     "android:sync": "npm run build && npx cap sync android"
   },
   "dependencies": {

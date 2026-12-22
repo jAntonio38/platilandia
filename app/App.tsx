@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarDays, Plus, Settings as Gear, Star, Utensils } from "lucide-react";
+import { AiSheet } from "../components/AiSheet";
 import { AmountSheet } from "../components/AmountSheet";
 import { Favorites } from "../components/Favorites";
 import { GoalSheet } from "../components/GoalSheet";
@@ -9,7 +10,7 @@ import { PickSheet } from "../components/PickSheet";
 import { Settings } from "../components/Settings";
 import { Today } from "../components/Today";
 import { Week } from "../components/Week";
-import type { Food } from "../helpers/foods";
+import { FOODS, type Food } from "../helpers/foods";
 import { dayKey } from "../helpers/dates";
 import { loadData, mealNow, MEALS, newId, saveData, type Data, type Entry, type MealId } from "../helpers/store";
 import { setBackHandler } from "./nativeShell";
@@ -20,7 +21,7 @@ type View =
   | { t: "pick"; meal: MealId }
   | { t: "amount"; food: Food; meal: MealId; from: "pick" | "page" }
   | { t: "edit"; entry: Entry }
-  | { t: "scan"; meal: MealId }
+  | { t: "scan" | "ai"; meal: MealId }
   | { t: "own"; food?: Food; name?: string; code?: string; meal: MealId; from: "pick" | "page" }
   | { t: "goal" };
 
@@ -71,7 +72,7 @@ export default function App() {
 
   const close = useCallback(() => { setView(null); setQuery(""); }, []);
   const back = useCallback(() => {
-    if (view && (view.t === "scan" || ((view.t === "amount" || view.t === "own") && view.from === "pick"))) setView({ t: "pick", meal: view.meal });
+    if (view && (view.t === "scan" || view.t === "ai" || ((view.t === "amount" || view.t === "own") && view.from === "pick"))) setView({ t: "pick", meal: view.meal });
     else close();
   }, [view, close]);
 
@@ -95,7 +96,9 @@ export default function App() {
     setToast({ msg: `${food.name}: agregado a ${mealName(meal)}`, undo: (d) => ({ ...d, entries: d.entries.filter((e) => e.id !== id) }) });
     setData({ ...data, own: keep(food), entries: [...data.entries, { id, day: on, meal, food, qty }] });
   };
-  const toggleFav = ({ id, ...rest }: Food) => setData({ ...data, own: keep({ id, ...rest }), favs: data.favs.includes(id) ? data.favs.filter((x) => x !== id) : [id, ...data.favs] });
+  // Un favorito tiene que existir en la lista: si vino de la IA, se guarda ahora.
+  const known = (id: string) => data.own.some((f) => f.id === id) || FOODS.some((f) => f.id === id);
+  const toggleFav = ({ id, ...rest }: Food) => setData({ ...data, own: known(id) ? data.own : [{ id, ...rest, own: true }, ...data.own], favs: data.favs.includes(id) ? data.favs.filter((x) => x !== id) : [id, ...data.favs] });
   const openTab = (t: Tab) => { if (t === "hoy") setDay(today); setTab(t); };
   // En Favoritos se agrega siempre a hoy; en las demás pantallas, al día que se está viendo.
   const target = tab === "hoy" ? day : today;
@@ -124,7 +127,14 @@ export default function App() {
         {TABS.slice(2).map((t) => <NavBtn key={t.id} {...t} on={tab === t.id} go={() => openTab(t.id)} />)}
       </nav>
 
-      {view?.t === "pick" && <PickSheet data={data} title={`Agregar a ${mealName(view.meal)}`} query={query} setQuery={setQuery} onClose={close} onPick={(food) => setView({ t: "amount", food, meal: view.meal, from: "pick" })} onScan={() => setView({ t: "scan", meal: view.meal })} onNew={() => setView({ t: "own", name: query.trim(), meal: view.meal, from: "pick" })} />}
+      {view?.t === "pick" && <PickSheet data={data} title={`Agregar a ${mealName(view.meal)}`} query={query} setQuery={setQuery} onClose={close} onPick={(food) => setView({ t: "amount", food, meal: view.meal, from: "pick" })} onAi={() => setView({ t: "ai", meal: view.meal })} onScan={() => setView({ t: "scan", meal: view.meal })} onNew={() => setView({ t: "own", name: query.trim(), meal: view.meal, from: "pick" })} />}
+      {view?.t === "ai" && <AiSheet meal={view.meal} onClose={close} onBack={back} onAdd={(items, meal) => {
+        const news = items.map(({ food, qty }) => ({ id: newId(), day: target, meal, food, qty }));
+        const ids = new Set(news.map((e) => e.id));
+        setToast({ msg: `${items.length === 1 ? items[0].food.name : `${items.length} alimentos`}: agregado a ${mealName(meal)}`, undo: (d) => ({ ...d, entries: d.entries.filter((e) => !ids.has(e.id)) }) });
+        setData({ ...data, entries: [...data.entries, ...news] });
+        close();
+      }} />}
       {view?.t === "scan" && <ScanSheet own={data.own} onClose={close} onBack={back}
         onFood={(food) => setView({ t: "amount", food, meal: view.meal, from: "pick" })}
         onManual={(code, name) => setView({ t: "own", code, name, meal: view.meal, from: "pick" })} />}

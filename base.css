@@ -141,3 +141,16 @@ textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; pa
 .scan svg.lucide { width: 26px; height: 26px; }
 .scan-box { display: flex; flex-direction: column; gap: 10px; min-height: 34dvh; padding-top: 6px; } .scan-box .btn { flex: none; }
 .note { font-size: 14px; color: var(--mute); background: var(--soft); border-radius: 12px; padding: 10px 12px; margin-top: 12px; }
+
+/* foto, texto y voz */
+.ai-row { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; border-radius: 14px; background: var(--yellow); color: #14204d; font-weight: 700; }
+fieldset { border: 0; margin: 0; padding: 0; } .dim { opacity: .55; }
+.ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 14px; }
+.ways button { min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; background: var(--soft); color: var(--cobalt); font-weight: 700; font-size: 15px; } .ways svg.lucide { width: 28px; height: 28px; }
+.shot { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 16px; margin-bottom: 12px; } .shot-box { position: relative; } .shot-box .icon-btn { position: absolute; top: 8px; right: 8px; background: #14204d; color: #fff; }
+.recording { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 0 8px; text-align: center; } .recording .btn { flex: none; }
+.guesses li { display: grid; grid-template-columns: 42px 1fr 48px; align-items: center; gap: 4px 12px; padding: 10px 0; } .guesses li + li { border-top: 1px solid var(--line); }
+.guesses .icon-btn { color: var(--mute); } .guesses em { font-style: normal; font-weight: 700; color: var(--tile); }
+.qty { grid-column: 2; grid-row: 2; display: flex; align-items: center; gap: 10px; } .qty b { min-width: 2.2em; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; }
+.guesses .food-kcal { grid-column: 2 / 4; grid-row: 2; justify-self: end; }
+.fix { display: flex; gap: 8px; } .fix input { flex: 1; min-height: 50px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 12px; background: none; } .fix .btn { flex: none; }

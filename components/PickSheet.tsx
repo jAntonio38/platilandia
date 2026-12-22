@@ -1,12 +1,12 @@
 // Buscar un alimento para agregarlo.
 import { useMemo, useState } from "react";
-import { CirclePlus, ScanBarcode, Search } from "lucide-react";
+import { Camera, CirclePlus, ScanBarcode, Search } from "lucide-react";
 import { FOODS, searchFoods, type Food } from "../helpers/foods";
 import type { Data } from "../helpers/store";
 import { FoodRow } from "./FoodRow";
 import { Sheet } from "./Sheet";
 
-export function PickSheet({ data, title, query, setQuery, onPick, onNew, onScan, onClose }: { data: Data; title: string; query: string; setQuery: (q: string) => void; onPick: (f: Food) => void; onNew: () => void; onScan: () => void; onClose: () => void }) {
+export function PickSheet({ data, title, query, setQuery, onPick, onNew, onScan, onAi, onClose }: { data: Data; title: string; query: string; setQuery: (q: string) => void; onPick: (f: Food) => void; onNew: () => void; onScan: () => void; onAi: () => void; onClose: () => void }) {
   const [tab, setTab] = useState<"rec" | "fav" | "all">("rec");
   const all = useMemo(() => [...data.own, ...FOODS], [data.own]);
   const byId = useMemo(() => new Map(all.map((f) => [f.id, f])), [all]);
@@ -32,6 +32,7 @@ export function PickSheet({ data, title, query, setQuery, onPick, onNew, onScan,
         <label className="search"><Search aria-hidden="true" /><input type="search" placeholder="Busca: tortilla, huevo, café…" aria-label="Buscar alimento" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
         <button type="button" className="scan" aria-label="Escanear código de barras" onClick={onScan}><ScanBarcode /></button>
         </div>
+        {!searching && <button type="button" className="ai-row" onClick={onAi}><Camera /> Usar foto, texto o voz</button>}
         {!searching && (
           <div className="seg" role="group" aria-label="Ver">
             {recent.length > 0 && <button type="button" aria-pressed={cur === "rec"} onClick={() => setTab("rec")}>Recientes</button>}

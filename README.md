@@ -11,16 +11,30 @@ se va pintando, pétalo por pétalo, hasta llegar a la meta.
 - 149 alimentos incluidos, y se pueden crear otros.
 - Código de barras: lee el producto con la cámara y trae sus datos de [Open Food Facts](https://world.openfoodfacts.org)
   (licencia ODbL). Lo escaneado queda guardado en el teléfono y se puede corregir.
+- Registro con foto, texto o voz por medio de IA.
 - Favoritos y recientes, para agregar lo de siempre con un toque.
 - Meta diaria escrita a mano o calculada (fórmula de Mifflin-St Jeor).
 - Resumen de la semana y copia de seguridad.
 
-Los datos se guardan solo en el teléfono. Las calorías son promedios aproximados.
+El diario se guarda solo en el teléfono. Las calorías son promedios aproximados.
 
-## Lo que sigue
+## Foto, texto y voz
 
-Foto, texto y voz con IA. La clave de la IA irá en un servidor intermedio, **nunca** en este
-repositorio ni dentro del APK.
+La app manda la foto, el texto o el audio al servidor de `server/` (en Vercel), que le pregunta a
+Google Gemini. La IA propone los alimentos y la persona los corrige antes de agregarlos. Los datos
+del diario nunca se mandan.
+
+El servidor solo responde a quien tenga un código de acceso. Sus claves se guardan en Vercel, en
+*Settings → Environment Variables*, **nunca** en este repositorio ni en el APK:
+
+| Variable | Qué es |
+| --- | --- |
+| `GEMINI_API_KEY` | Clave de [Google AI Studio](https://aistudio.google.com/apikey) |
+| `ACCESS_CODES` | Códigos de acceso separados por comas, uno por persona |
+| `DAILY_LIMIT` | Opcional. Análisis al día por código (40), aproximado |
+| `GEMINI_MODEL` | Opcional. Modelo de Gemini (`gemini-helium`) |
+
+Después de cambiar una variable hay que volver a publicar (*Deployments → Redeploy*).
 
 ## Instalar y actualizar
 
@@ -44,6 +58,7 @@ npm install
 npm run dev          # abre la app en el navegador
 npm run typecheck
 npm run check:barcode
+npm run check:server
 npm run check:foods  # revisa que las calorías cuadren con los macronutrientes
 ```
 
