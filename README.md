@@ -63,3 +63,9 @@ npm run check:foods  # revisa que las calorías cuadren con los macronutrientes
 ```
 
 Las novedades de cada versión se anotan en `CHANGELOG`, en `app/version.ts`.
+
+## Sello de JJ Studio
+
+`components/JJStudio.tsx` y `components/JJStudio.css` tienen el sello de JJ Studio: la presentación al
+abrir la app y la tarjeta de Ajustes. Son los mismos archivos que en JJMusik y Numilandia: para una app
+nueva, cópialos tal cual.

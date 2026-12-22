@@ -4,6 +4,7 @@ import { parseData, type Data } from "../helpers/store";
 import { fmt } from "../helpers/dates";
 import { checkForUpdate, downloadUpdate } from "../app/updates";
 import { APP_VERSION, CHANGELOG } from "../app/version";
+import { JJStudioCard } from "./JJStudio";
 
 export function Settings({ data, goal, onGoal, onRestore, say }: { data: Data; goal: number; onGoal: () => void; onRestore: (d: Data) => void; say: (m: string) => void }) {
   const [upd, setUpd] = useState<"" | "busy" | "new" | "current" | "error">("");
@@ -62,6 +63,7 @@ export function Settings({ data, goal, onGoal, onRestore, say }: { data: Data; g
           {CHANGELOG.map((r) => <div key={r.version}><b>Versión {r.version}</b> <small>{r.date}</small><ul>{r.notes.map((n) => <li key={n}>{n}</li>)}</ul></div>)}
         </details>
       </section>
+      <JJStudioCard appName="Platilandia" />
       <p className="hint">Las calorías incluidas son promedios aproximados: una receta casera puede variar bastante. Los productos escaneados vienen de Open Food Facts (openfoodfacts.org), con licencia ODbL. Platilandia no sustituye a un profesional de la salud.</p>
     </>
   );

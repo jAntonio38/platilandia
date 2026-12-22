@@ -7,6 +7,7 @@ import { GoalSheet } from "../components/GoalSheet";
 import { OwnFoodSheet } from "../components/OwnFoodSheet";
 import { ScanSheet } from "../components/ScanSheet";
 import { PickSheet } from "../components/PickSheet";
+import { JJStudioIntro } from "../components/JJStudio";
 import { Settings } from "../components/Settings";
 import { Today } from "../components/Today";
 import { Week } from "../components/Week";
@@ -41,6 +42,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [toast, setToast] = useState<{ msg: string; undo?: (d: Data) => Data } | null>(null);
   const [update, setUpdate] = useState<number | null>(null);
+  const [splash, setSplash] = useState(true);
   const goal = data.goal ?? 2000;
 
   const first = useRef(true);
@@ -105,6 +107,7 @@ export default function App() {
 
   return (
     <>
+      {splash && <JJStudioIntro onDone={() => setSplash(false)} />}
       <main>
         {update && tab === "hoy" && (
           <div className="upd" role="status">
