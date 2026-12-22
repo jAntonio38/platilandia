@@ -3,6 +3,8 @@ name: APK de Android
 on:
   push:
     branches: [main]
+    # El servidor lo publica Vercel; no hace falta otro APK.
+    paths-ignore: ["server/**", "**.md"]
   workflow_dispatch:
 
 permissions:
