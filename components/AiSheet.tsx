@@ -182,7 +182,7 @@ export function AiSheet({ meal: meal0, onAdd, onClose, onBack }: { meal: MealId;
           <label className="field"><span>{photo ? "Detalles que no se ven (opcional)" : "O escribe qué comiste"}</span>
             <textarea rows={3} maxLength={600} placeholder={photo ? "Frito con poco aceite, me comí la mitad" : "Dos huevos con frijoles, 3 tortillas y café con leche"} value={text} onChange={(e) => setText(e.target.value)} /></label>
           {err && <p className="err" role="alert">{err}</p>}
-          {busy && <p className="hint" role="status">Mirando tu plato. Suele tardar unos segundos.</p>}
+          {busy && <p className="hint" role="status">Mirando tu plato. Suele tardar unos segundos; si la IA está muy ocupada, hasta un minuto.</p>}
         </fieldset>
       )}
     </Sheet>

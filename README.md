@@ -32,7 +32,7 @@ El servidor solo responde a quien tenga un código de acceso. Sus claves se guar
 | `GEMINI_API_KEY` | Clave de [Google AI Studio](https://aistudio.google.com/apikey) |
 | `ACCESS_CODES` | Códigos de acceso separados por comas, uno por persona |
 | `DAILY_LIMIT` | Opcional. Análisis al día por código (40), aproximado |
-| `GEMINI_MODEL` | Opcional. Modelo de Gemini (`gemini-helium`) |
+| `GEMINI_MODEL` | Opcional. Modelo principal (`gemini-helium`). Si está saturado se usa `gemini-4-hydrogen` |
 
 Después de cambiar una variable hay que volver a publicar (*Deployments → Redeploy*).
 

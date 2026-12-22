@@ -75,6 +75,41 @@ function overLimit(who) {
 const media = (m, types) =>
   m && typeof m === "object" && types.includes(m.type) && typeof m.data === "string" && m.data.length <= MAX_B64 && /^[A-Za-z0-9+/]+=*$/.test(m.data);
 
+// Si un modelo está saturado, tarda demasiado o se quedó sin cupo, se prueba con el siguiente.
+async function ask(input) {
+  const main = process.env.GEMINI_MODEL || "gemini-helium";
+  const end = Date.now() + 54_000;
+  let last = { ok: false, status: 503 };
+  for (const [model, ms] of [[main, 25_000], ["gemini-4-hydrogen", 25_000], [main, 25_000]]) {
+    const left = Math.min(ms, end - Date.now());
+    if (left < 4_000) break;
+    try {
+      const res = await fetch(URL_API, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY, "api-revision": "2026-05-20" },
+        body: JSON.stringify({
+          model,
+          store: false,
+          system_instruction: RULES,
+          input,
+          generation_config: { thinking_level: "low" },
+          response_format: { type: "text", mime_type: "application/json", schema: SCHEMA },
+        }),
+        signal: AbortSignal.timeout(left),
+      });
+      if (res.ok) return res;
+      // Solo el motivo: nunca lo que mandó la persona.
+      console.error("gemini", model, res.status, (await res.text()).slice(0, 300));
+      last = res;
+      if (res.status < 500 && res.status !== 429) break;
+    } catch (e) {
+      console.error("gemini", model, e?.name);
+      last = { ok: false, status: 504 };
+    }
+  }
+  return last;
+}
+
 export async function POST(request) {
   const who = person(request.headers.get("x-plati-code") ?? "");
   if (who < 0) return reply(401, { error: "code" });
@@ -100,24 +135,8 @@ export async function POST(request) {
   if (audio) input.push({ type: "audio", data: audio.data, mime_type: audio.type });
 
   try {
-    const res = await fetch(URL_API, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY, "api-revision": "2026-05-20" },
-      body: JSON.stringify({
-        model: process.env.GEMINI_MODEL || "gemini-helium",
-        store: false,
-        system_instruction: RULES,
-        input,
-        generation_config: { thinking_level: "low" },
-        response_format: { type: "text", mime_type: "application/json", schema: SCHEMA },
-      }),
-      signal: AbortSignal.timeout(50_000),
-    });
-    if (!res.ok) {
-      // Solo el motivo: nunca lo que mandó la persona.
-      console.error("gemini", res.status, (await res.text()).slice(0, 400));
-      return reply(res.status === 429 ? 429 : 502, { error: res.status === 429 ? "limit" : "ai" });
-    }
+    const res = await ask(input);
+    if (!res.ok) return reply(res.status === 429 ? 429 : 502, { error: res.status === 429 ? "limit" : "ai" });
     const data = await res.json();
     const out = (data.steps ?? [])
       .filter((s) => s.type === "model_output")
