@@ -27,6 +27,8 @@ export function OwnFoodSheet({ food, name, code, onSave, onDelete, onClose, onBa
       id: food?.id ?? `own-${newId()}`, own: true, emoji, name: f.name.trim(), portion: f.portion.trim() || "1 porción",
       ...(food?.code ?? code ? { code: food?.code ?? code } : {}), ...(food?.unit ? { unit: food.unit } : {}), ...(food?.pack ? { pack: food.pack } : {}),
       ...(n.g > 0 ? { g: n.g } : {}), kcal: Math.round(n.kcal), p: n.p, c: n.c, f: n.f,
+      // Si se escribieron otros números, los ingredientes ya no cuadran.
+      ...(food?.parts && n.g === food.g && n.kcal === food.kcal && n.p === food.p && n.c === food.c && n.f === food.f ? { parts: food.parts } : {}),
     });
   };
   const field = (k: keyof typeof f, label: string, unit?: string) => (

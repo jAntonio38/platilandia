@@ -1,5 +1,8 @@
 // Alimentos incluidos en la app. Los valores son promedios aproximados por 100 g;
 // una receta casera puede variar bastante. "g" son los gramos de la porción habitual.
+/** Ingrediente de un platillo, en los gramos que lleva UNA porción. */
+export interface Part { name: string; g: number; kcal: number; p: number; c: number; f: number }
+
 export interface Food {
   id: string;
   name: string;
@@ -21,6 +24,8 @@ export interface Food {
   unit?: "g" | "ml";
   /** Contenido de todo el paquete, en g o ml. */
   pack?: number;
+  /** Ingredientes. Si los hay, los valores del platillo son la suma de todos. */
+  parts?: Part[];
 }
 
 type Row = [id: string, emoji: string, name: string, portion: string, g: number, kcal: number, p: number, c: number, f: number, alias?: string];

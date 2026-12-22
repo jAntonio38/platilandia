@@ -1,6 +1,7 @@
 // Foto, texto y voz: prepara lo que se manda y habla con el servidor de Platilandia.
 import { CapacitorHttp } from "@capacitor/core";
-import { readGuesses, type Guess } from "../helpers/ai";
+import { partsFor, readGuesses, type Guess } from "../helpers/ai";
+import type { Food, Part } from "../helpers/foods";
 import { AI_URL } from "./aiUrl";
 
 const KEY = "platilandia-acceso";
@@ -32,19 +33,25 @@ export async function analyze({ text, image, audio }: Ask): Promise<{ items: Gue
   }));
 }
 
-/** Achica la foto (máx. 1280 px). Al redibujarla también se quitan la ubicación y demás datos ocultos. */
+/** Pregunta de qué está hecho un platillo que se registró sin ingredientes. */
+export async function split(food: Food): Promise<Part[]> {
+  const { items } = await analyze({ text: `Separa en ingredientes este único platillo, sin agregar guarniciones: ${food.name}. Cantidad: ${food.portion}${food.g ? `, ${food.g} ${food.unit ?? "g"}` : ""}, ${food.kcal} kcal en total.` });
+  return partsFor(food, items);
+}
+
+/** Achica la foto (máx. 1024 px). Al redibujarla también se quitan la ubicación y demás datos ocultos. */
 export async function shrinkPhoto(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+    const k = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
     const cv = document.createElement("canvas");
     cv.width = Math.max(1, Math.round(img.naturalWidth * k));
     cv.height = Math.max(1, Math.round(img.naturalHeight * k));
     cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height);
-    return cv.toDataURL("image/jpeg", 0.82);
+    return cv.toDataURL("image/jpeg", 0.8);
   } finally {
     URL.revokeObjectURL(url);
   }

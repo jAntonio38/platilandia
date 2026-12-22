@@ -131,7 +131,7 @@ export default function App() {
       </nav>
 
       {view?.t === "pick" && <PickSheet data={data} title={`Agregar a ${mealName(view.meal)}`} query={query} setQuery={setQuery} onClose={close} onPick={(food) => setView({ t: "amount", food, meal: view.meal, from: "pick" })} onAi={() => setView({ t: "ai", meal: view.meal })} onScan={() => setView({ t: "scan", meal: view.meal })} onNew={() => setView({ t: "own", name: query.trim(), meal: view.meal, from: "pick" })} />}
-      {view?.t === "ai" && <AiSheet meal={view.meal} onClose={close} onBack={back} onAdd={(items, meal) => {
+      {view?.t === "ai" && <AiSheet own={data.own} meal={view.meal} onClose={close} onBack={back} onAdd={(items, meal) => {
         const news = items.map(({ food, qty }) => ({ id: newId(), day: target, meal, food, qty }));
         const ids = new Set(news.map((e) => e.id));
         setToast({ msg: `${items.length === 1 ? items[0].food.name : `${items.length} alimentos`}: agregado a ${mealName(meal)}`, undo: (d) => ({ ...d, entries: d.entries.filter((e) => !ids.has(e.id)) }) });
@@ -141,11 +141,11 @@ export default function App() {
       {view?.t === "scan" && <ScanSheet own={data.own} onClose={close} onBack={back}
         onFood={(food) => setView({ t: "amount", food, meal: view.meal, from: "pick" })}
         onManual={(code, name) => setView({ t: "own", code, name, meal: view.meal, from: "pick" })} />}
-      {view?.t === "amount" && <AmountSheet key={view.food.id} food={view.food} meal={view.meal} qty={1} editing={false} fav={data.favs.includes(view.food.id)} onFav={() => toggleFav(view.food)}
+      {view?.t === "amount" && <AmountSheet key={view.food.id} food={view.food} meal={view.meal} qty={1} editing={false} favs={data.favs} own={data.own} onFav={toggleFav}
         onEditFood={view.food.own ? () => setView({ t: "own", food: view.food, meal: view.meal, from: view.from }) : undefined}
-        onSave={(qty, meal) => { add(view.food, qty, meal, target); close(); }} onClose={close} onBack={view.from === "pick" ? back : undefined} />}
-      {view?.t === "edit" && <AmountSheet food={view.entry.food} meal={view.entry.meal} qty={view.entry.qty} editing fav={data.favs.includes(view.entry.food.id)} onFav={() => toggleFav(view.entry.food)}
-        onSave={(qty, meal) => { setData({ ...data, entries: data.entries.map((e) => (e.id === view.entry.id ? { ...e, qty, meal } : e)) }); close(); }}
+        onSave={(food, qty, meal) => { add(food, qty, meal, target); close(); }} onClose={close} onBack={view.from === "pick" ? back : undefined} />}
+      {view?.t === "edit" && <AmountSheet food={view.entry.food} meal={view.entry.meal} qty={view.entry.qty} editing favs={data.favs} own={data.own} onFav={toggleFav}
+        onSave={(food, qty, meal) => { setData({ ...data, entries: data.entries.map((e) => (e.id === view.entry.id ? { ...e, food, qty, meal } : e)) }); close(); }}
         onDelete={() => { setToast({ msg: `${view.entry.food.name}: borrado`, undo: (d) => ({ ...d, entries: [...d.entries, view.entry] }) }); setData({ ...data, entries: data.entries.filter((e) => e.id !== view.entry.id) }); close(); }} onClose={close} />}
       {view?.t === "own" && <OwnFoodSheet food={view.food} name={view.name} code={view.code} onClose={close} onBack={view.from === "pick" ? back : undefined}
         onSave={(food) => { setData({ ...data, own: data.own.some((f) => f.id === food.id) ? data.own.map((f) => (f.id === food.id ? food : f)) : [food, ...data.own] }); setView({ t: "amount", food, meal: view.meal, from: view.from }); }}

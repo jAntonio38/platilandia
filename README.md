@@ -11,7 +11,7 @@ se va pintando, pétalo por pétalo, hasta llegar a la meta.
 - 149 alimentos incluidos, y se pueden crear otros.
 - Código de barras: lee el producto con la cámara y trae sus datos de [Open Food Facts](https://world.openfoodfacts.org)
   (licencia ODbL). Lo escaneado queda guardado en el teléfono y se puede corregir.
-- Registro con foto, texto o voz por medio de IA.
+- Registro con foto, texto o voz por medio de IA, con ingredientes que se pueden corregir uno por uno.
 - Favoritos y recientes, para agregar lo de siempre con un toque.
 - Meta diaria escrita a mano o calculada (fórmula de Mifflin-St Jeor).
 - Resumen de la semana y copia de seguridad.
@@ -32,7 +32,9 @@ El servidor solo responde a quien tenga un código de acceso. Sus claves se guar
 | `GEMINI_API_KEY` | Clave de [Google AI Studio](https://aistudio.google.com/apikey) |
 | `ACCESS_CODES` | Códigos de acceso separados por comas, uno por persona |
 | `DAILY_LIMIT` | Opcional. Análisis al día por código (40), aproximado |
-| `GEMINI_MODEL` | Opcional. Modelo principal (`gemini-helium`). Si está saturado se usa `gemini-4-hydrogen` |
+
+Los modelos y su orden están en `MODELS`, en `server/api/analizar.js`. Si el primero falla o no contesta en
+4 segundos se pregunta también al siguiente, y gana la primera respuesta buena.
 
 Después de cambiar una variable hay que volver a publicar (*Deployments → Redeploy*).
 

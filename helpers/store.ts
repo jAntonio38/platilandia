@@ -35,7 +35,8 @@ export const EMPTY: Data = { v: 1, goal: null, body: null, entries: [], favs: []
 const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
 const isFood = (v: unknown): v is Food =>
-  obj(v) && [v.id, v.name, v.emoji, v.portion].every((x) => typeof x === "string") && [v.kcal, v.p, v.c, v.f].every(num) && (v.g === undefined || (num(v.g) && v.g > 0));
+  obj(v) && [v.id, v.name, v.emoji, v.portion].every((x) => typeof x === "string") && [v.kcal, v.p, v.c, v.f].every(num) && (v.g === undefined || (num(v.g) && v.g > 0)) &&
+  (v.parts === undefined || (Array.isArray(v.parts) && v.parts.every((x) => obj(x) && typeof x.name === "string" && [x.g, x.kcal, x.p, x.c, x.f].every(num))));
 const isEntry = (v: unknown): v is Entry =>
   obj(v) && typeof v.id === "string" && typeof v.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.day) && MEALS.some((m) => m.id === v.meal) && num(v.qty) && isFood(v.food);
 const isBody = (v: unknown): v is Body =>

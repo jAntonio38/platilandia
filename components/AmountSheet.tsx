@@ -1,18 +1,29 @@
 // Cuánto se comió: por porciones o por gramos.
-import { useState } from "react";
-import { Minus, Pencil, Plus, Star, Trash2 } from "lucide-react";
-import type { Food } from "../helpers/foods";
-import { MEALS, type MealId } from "../helpers/store";
+import { useEffect, useRef, useState } from "react";
+import { AiFail, getCode, split } from "../app/ai";
+import { Minus, Pencil, Plus, Sparkles, Star, Trash2 } from "lucide-react";
+import type { Food, Part } from "../helpers/foods";
+import { sumParts } from "../helpers/parts";
+import { MEALS, newId, type MealId } from "../helpers/store";
 import { fmt } from "../helpers/dates";
+import { AI_ERR } from "./aiErrors";
+import { Ingredients } from "./Ingredients";
 import { Sheet } from "./Sheet";
 
 const parse = (s: string) => Number(s.replace(",", "."));
 const round = (n: number) => Math.round(n * 100) / 100;
 
-export function AmountSheet({ food, meal: meal0, qty: qty0, editing, fav, onFav, onSave, onDelete, onEditFood, onClose, onBack }: {
-  food: Food; meal: MealId; qty: number; editing: boolean; fav: boolean;
-  onFav?: () => void; onSave: (qty: number, meal: MealId) => void; onDelete?: () => void; onEditFood?: () => void; onClose: () => void; onBack?: () => void;
+export function AmountSheet({ food: food0, meal: meal0, qty: qty0, editing, favs, own, onFav, onSave, onDelete, onEditFood, onClose, onBack }: {
+  food: Food; meal: MealId; qty: number; editing: boolean; favs: string[]; own: Food[];
+  onFav?: (food: Food) => void; onSave: (food: Food, qty: number, meal: MealId) => void; onDelete?: () => void; onEditFood?: () => void; onClose: () => void; onBack?: () => void;
 }) {
+  const [food, setFood] = useState(food0);
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState(false);
+  const [err, setErr] = useState("");
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const fav = favs.includes(food.id);
   const [unit, setUnit] = useState<"por" | "g">("por");
   const [text, setText] = useState(String(round(qty0)));
   const [meal, setMeal] = useState(meal0);
@@ -35,11 +46,30 @@ export function AmountSheet({ food, meal: meal0, qty: qty0, editing, fav, onFav,
     setUnit(u);
   };
 
+  // Con otros ingredientes ya es otro alimento: el original (de la lista o favorito) no se toca.
+  const setParts = (parts: Part[]) => {
+    const { code: _c, pack: _p, alias: _a, ...rest } = food;
+    const next: Food = { ...rest, ...sumParts(parts), own: true, id: food.id === food0.id || fav ? `ia-${newId()}` : food.id };
+    setFood(next);
+    if (unit === "g" && ok) setText(String(Math.round(qty * next.g!)));
+  };
+  const ask = async () => {
+    setBusy(true); setErr("");
+    try {
+      const parts = await split(food);
+      if (!alive.current) return;
+      if (parts.length) setParts(parts); else setErr("No se encontraron ingredientes que separar.");
+    } catch (e) {
+      if (alive.current) setErr(AI_ERR[e instanceof AiFail ? e.kind : "ai"]);
+    }
+    if (alive.current) setBusy(false);
+  };
+
   return (
     <Sheet title={food.name} onClose={onClose} onBack={onBack} foot={
       <div className="foot-row">
         {onDelete && <button type="button" className="btn quiet" onClick={onDelete}><Trash2 /> Borrar</button>}
-        <button type="button" className="btn main" disabled={!ok} onClick={() => onSave(qty, meal)}>{editing ? "Guardar cambios" : "Agregar"}</button>
+        <button type="button" className="btn main" disabled={!ok || busy || form} onClick={() => onSave(food, qty, meal)}>{editing ? "Guardar cambios" : "Agregar"}</button>
       </div>
     }>
       <div className="amount-top">
@@ -64,13 +94,22 @@ export function AmountSheet({ food, meal: meal0, qty: qty0, editing, fav, onFav,
       {whole && <button type="button" className="btn quiet wide" onClick={() => setText(String(unit === "g" ? food.pack! : round(whole)))}>Me comí todo ({fmt(food.pack!)} {food.unit ?? "g"})</button>}
       {food.code && <p className="note">Los datos vienen de la etiqueta o de Open Food Facts, una base abierta hecha por voluntarios. Compáralos con el paquete y corrígelos si hace falta.</p>}
 
+      {food.parts ? <>
+        <h3>Ingredientes</h3>
+        <p className="hint">En lo que comiste. Cambia los gramos o toca un nombre para corregirlo.</p>
+        {ok && <Ingredients parts={food.parts} qty={qty} own={own} onChange={setParts} onForm={setForm} />}
+      </> : !food.code && food.kcal > 0 && getCode() && (
+        <button type="button" className="link" disabled={busy} onClick={() => void ask()}><Sparkles /> {busy ? "Separando ingredientes…" : "Separar en ingredientes con IA"}</button>
+      )}
+      {err && <p className="err" role="alert">{err}</p>}
+
       <h3>¿En qué comida?</h3>
       <div className="chips" role="group" aria-label="Comida">
         {MEALS.map((m) => <button type="button" key={m.id} aria-pressed={meal === m.id} onClick={() => setMeal(m.id)}>{m.name}</button>)}
       </div>
 
       <div className="links">
-        {onFav && <button type="button" className="link" aria-pressed={fav} onClick={onFav}><Star className={fav ? "star on" : "star"} /> {fav ? "Quitar de favoritos" : "Guardar en favoritos"}</button>}
+        {onFav && <button type="button" className="link" aria-pressed={fav} onClick={() => onFav(food)}><Star className={fav ? "star on" : "star"} /> {fav ? "Quitar de favoritos" : "Guardar en favoritos"}</button>}
         {onEditFood && <button type="button" className="link" onClick={onEditFood}><Pencil /> Editar este alimento</button>}
       </div>
     </Sheet>

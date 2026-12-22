@@ -13,6 +13,15 @@ export interface Release {
 /** Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub. */
 export const CHANGELOG: Release[] = [
   {
+    version: "6",
+    date: "22 dic 2026",
+    notes: [
+      "Edita los ingredientes: cambia los gramos, corrige, quita o agrega, y las calorías se recalculan solas.",
+      "Lo que registraste antes también se puede separar en ingredientes con IA.",
+      "Fotos mucho más rápidas: si un modelo de IA está ocupado, se pregunta a otro sin esperar.",
+    ],
+  },
+  {
     version: "5",
     date: "22 dic 2026",
     notes: [

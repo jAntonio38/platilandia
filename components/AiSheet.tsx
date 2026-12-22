@@ -1,21 +1,17 @@
 // Registrar con foto, texto o voz. La IA propone y la persona corrige antes de agregar.
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Camera, Images, Mic, Minus, Plus, Square, X } from "lucide-react";
-import { AiFail, analyze, checkCode, getCode, MAX_SECONDS, record, setCode, shrinkPhoto, type AiError, type Ask, type Recording } from "../app/ai";
+import { Camera, ChevronDown, Images, Mic, Minus, Plus, Square, X } from "lucide-react";
+import { AiFail, analyze, checkCode, getCode, MAX_SECONDS, record, setCode, shrinkPhoto, type Ask, type Recording } from "../app/ai";
 import type { Guess } from "../helpers/ai";
 import { MEALS, type MealId } from "../helpers/store";
 import { fmt } from "../helpers/dates";
+import type { Food, Part } from "../helpers/foods";
+import { sumParts } from "../helpers/parts";
+import { AI_ERR } from "./aiErrors";
+import { Ingredients } from "./Ingredients";
 import { Sheet } from "./Sheet";
 
-const ERR: Record<AiError, string> = {
-  code: "Ese código de acceso no es válido. Revísalo.",
-  limit: "Se acabaron los análisis de hoy. Mientras tanto, puedes buscar el alimento o escanearlo.",
-  setup: "El servidor todavía no tiene la clave de la IA.",
-  ai: "La IA no pudo responder. Inténtalo de nuevo en un momento.",
-  offline: "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.",
-};
-
-export function AiSheet({ meal: meal0, onAdd, onClose, onBack }: { meal: MealId; onAdd: (items: Guess[], meal: MealId) => void; onClose: () => void; onBack: () => void }) {
+export function AiSheet({ meal: meal0, own, onAdd, onClose, onBack }: { meal: MealId; own: Food[]; onAdd: (items: Guess[], meal: MealId) => void; onClose: () => void; onBack: () => void }) {
   const [ready, setReady] = useState(() => !!getCode());
   const [codeText, setCodeText] = useState("");
   const [text, setText] = useState("");
@@ -25,6 +21,8 @@ export function AiSheet({ meal: meal0, onAdd, onClose, onBack }: { meal: MealId;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [result, setResult] = useState<{ items: Guess[]; note: string } | null>(null);
+  const [form, setForm] = useState(false);
+  const [open, setOpen] = useState("");
   const [fix, setFix] = useState("");
   const [meal, setMeal] = useState(meal0);
   const last = useRef<Ask>({});
@@ -40,7 +38,7 @@ export function AiSheet({ meal: meal0, onAdd, onClose, onBack }: { meal: MealId;
     if (!alive.current) return;
     const kind = e instanceof AiFail ? e.kind : "ai";
     if (kind === "code") { setCode(""); setReady(false); }
-    setErr(ERR[kind]);
+    setErr(AI_ERR[kind]);
   };
 
   const send = async (ask: Ask) => {
@@ -100,9 +98,10 @@ export function AiSheet({ meal: meal0, onAdd, onClose, onBack }: { meal: MealId;
   }, [rec]);
 
   const setQty = (i: number, d: number) => setResult((r) => r && { ...r, items: r.items.map((x, k) => (k === i ? { ...x, qty: Math.max(0.5, Math.round((x.qty + d) * 100) / 100) } : x)) });
+  const setParts = (i: number, parts: Part[]) => setResult((r) => r && { ...r, items: r.items.map((x, k) => (k === i ? { ...x, food: { ...x.food, ...sumParts(parts) } } : x)) });
   const drop = (i: number) => setResult((r) => r && { ...r, items: r.items.filter((_, k) => k !== i) });
   const correct = () => {
-    const now = result!.items.map((x) => `${x.qty} × ${x.food.portion} de ${x.food.name}`).join("; ");
+    const now = result!.items.map((x) => `${x.qty} × ${x.food.portion} de ${x.food.name}${x.food.parts ? ` (cada una: ${x.food.parts.map((p) => `${p.name} ${Math.round(p.g)} g`).join(", ")})` : ""}`).join("; ");
     void send({ ...last.current, text: `${last.current.text ? `${last.current.text}\n` : ""}Tu respuesta anterior: ${now}\nCorrección: ${fix.trim()}`.slice(-1500) });
   };
   const again = () => { setResult(null); setPhoto(""); setText(""); setErr(""); };
@@ -125,7 +124,7 @@ export function AiSheet({ meal: meal0, onAdd, onClose, onBack }: { meal: MealId;
     const total = result.items.reduce((s, x) => s + Math.round(x.food.kcal * x.qty), 0);
     return (
       <Sheet title="Revisa antes de agregar" onClose={onClose} onBack={again} foot={result.items.length > 0 &&
-        <button type="button" className="btn main wide" disabled={busy} onClick={() => onAdd(result.items, meal)}>Agregar {fmt(total)} kcal</button>}>
+        <button type="button" className="btn main wide" disabled={busy || form} onClick={() => onAdd(result.items, meal)}>Agregar {fmt(total)} kcal</button>}>
         <div aria-busy={busy} className={busy ? "dim" : ""}>
           {photo && <img className="shot" src={photo} alt="Tu foto" />}
           {result.items.length === 0 && <p className="empty">{result.note || "No se encontró comida. Prueba con otra foto o descríbela con palabras."}</p>}
@@ -141,6 +140,10 @@ export function AiSheet({ meal: meal0, onAdd, onClose, onBack }: { meal: MealId;
                   <button type="button" className="round" aria-label={`Más ${x.food.name}`} onClick={() => setQty(i, 0.5)}><Plus /></button>
                 </div>
                 <span className="food-kcal">{fmt(Math.round(x.food.kcal * x.qty))}<small> kcal</small></span>
+                {x.food.parts && <div className="more">
+                  <button type="button" className="link" aria-expanded={open === x.food.id} onClick={() => setOpen(open === x.food.id ? "" : x.food.id)}><ChevronDown /> {x.food.parts.length} {x.food.parts.length === 1 ? "ingrediente" : "ingredientes"}</button>
+                  {open === x.food.id && <Ingredients parts={x.food.parts} qty={x.qty} own={own} onChange={(p) => setParts(i, p)} onForm={setForm} />}
+                </div>}
               </li>
             ))}
           </ul>
