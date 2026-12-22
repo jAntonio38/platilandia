@@ -27,6 +27,13 @@ assert.equal(sent!.body.store, false);
 assert.equal(sent!.body.input.length, 2);
 const g = readGuesses(await ok.json());
 assert.deepEqual([g.items[0].qty, g.items[0].food.kcal, g.items[0].sure], [3, 161, false]);
+// Modelo saturado: contesta el segundo.
+const good = upstream;
+let tries = 0;
+process.env.DAILY_LIMIT = "5";
+upstream = () => (++tries === 1 ? new Response("no", { status: 503 }) : good());
+assert.equal((await call({ text: "a" })).status, 200);
+assert.equal(sent!.body.model, "gemini-4-hydrogen");
 upstream = () => new Response("no", { status: 429 });
 assert.equal((await call({ text: "a" })).status, 429);
 upstream = () => new Response("no", { status: 500 });
