@@ -13,7 +13,7 @@ export interface Release {
 /** Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub. */
 export const CHANGELOG: Release[] = [
   {
-    version: "3",
+    version: "4",
     date: "22 dic 2026",
     notes: [
       "Registra con una foto, escribiendo o hablando: la IA propone los alimentos y tú los corriges antes de agregar.",
