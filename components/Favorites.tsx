@@ -17,7 +17,7 @@ export function Favorites({ data, meal, onOpen, onQuick, onNew }: { data: Data; 
       <div className="daybar solo"><h1>Favoritos</h1></div>
       {favs.length ? <><p className="hint">El botón + agrega una porción a {MEALS.find((m) => m.id === meal)!.name.toLowerCase()} de hoy.</p>{list(favs)}</>
         : <p className="empty card">Aquí van tus comidas de siempre, para agregarlas con un toque. Abre un alimento y toca «Guardar en favoritos».</p>}
-      {own.length > 0 && <><h2 className="sub">Creados por ti</h2>{list(own)}</>}
+      {own.length > 0 && <><h2 className="sub">Guardados por ti</h2>{list(own)}</>}
       <button type="button" className="btn quiet wide" onClick={onNew}><CirclePlus /> Crear un alimento</button>
     </>
   );

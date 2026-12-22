@@ -9,6 +9,8 @@ se va pintando, pétalo por pétalo, hasta llegar a la meta.
 
 - Registro por comida (desayuno, comida, cena y antojos), por porciones o por gramos.
 - 149 alimentos incluidos, y se pueden crear otros.
+- Código de barras: lee el producto con la cámara y trae sus datos de [Open Food Facts](https://world.openfoodfacts.org)
+  (licencia ODbL). Lo escaneado queda guardado en el teléfono y se puede corregir.
 - Favoritos y recientes, para agregar lo de siempre con un toque.
 - Meta diaria escrita a mano o calculada (fórmula de Mifflin-St Jeor).
 - Resumen de la semana y copia de seguridad.
@@ -17,9 +19,8 @@ Los datos se guardan solo en el teléfono. Las calorías son promedios aproximad
 
 ## Lo que sigue
 
-1. Código de barras, con Open Food Facts.
-2. Foto, texto y voz con IA. La clave de la IA irá en un servidor intermedio, **nunca** en este
-   repositorio ni dentro del APK.
+Foto, texto y voz con IA. La clave de la IA irá en un servidor intermedio, **nunca** en este
+repositorio ni dentro del APK.
 
 ## Instalar y actualizar
 
@@ -42,6 +43,7 @@ Hecho con React, Vite y Capacitor, la misma base que JJMusik y Numilandia. Neces
 npm install
 npm run dev          # abre la app en el navegador
 npm run typecheck
+npm run check:barcode
 npm run check:foods  # revisa que las calorías cuadren con los macronutrientes
 ```
 

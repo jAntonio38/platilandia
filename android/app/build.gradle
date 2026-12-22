@@ -17,6 +17,8 @@ android {
         def run = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int
         versionCode run
         versionName "1.0.${run}"
+        // Procesadores de teléfono; sin los de emulador el APK pesa menos.
+        ndk { abiFilters "arm64-v8a", "armeabi-v7a" }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

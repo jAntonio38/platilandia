@@ -26,6 +26,8 @@ export function AmountSheet({ food, meal: meal0, qty: qty0, editing, fav, onFav,
     const next = round((Number.isFinite(n) ? n : 0) + dir * s);
     setText(String(Math.max(unit === "g" ? 5 : 0.5, next)));
   };
+  const whole = food.pack && food.g && food.pack !== food.g ? food.pack / food.g : null;
+  const size = food.g ? `${food.g} ${food.unit ?? "g"}` : "";
   const change = (u: "por" | "g") => {
     if (u === unit) return;
     const base = ok ? qty : 1;
@@ -57,7 +59,10 @@ export function AmountSheet({ food, meal: meal0, qty: qty0, editing, fav, onFav,
         <input inputMode="decimal" aria-label={unit === "g" ? "Gramos o mililitros" : "Porciones"} value={text} onChange={(e) => setText(e.target.value)} onFocus={(e) => e.target.select()} />
         <button type="button" className="round" aria-label="Más" onClick={() => step(1)}><Plus /></button>
       </div>
-      <p className="hint center">{ok ? `Una porción es ${food.portion}${food.g ? ` (${food.g} g)` : ""}` : "Escribe una cantidad mayor que cero."}</p>
+      <p className="hint center">{ok ? `${size && (food.portion === size || food.portion === "1 porción") ? `Una porción son ${size}` : `Una porción es ${food.portion}${size ? ` (${size})` : ""}`}` : "Escribe una cantidad mayor que cero."}</p>
+
+      {whole && <button type="button" className="btn quiet wide" onClick={() => setText(String(unit === "g" ? food.pack! : round(whole)))}>Me comí todo ({fmt(food.pack!)} {food.unit ?? "g"})</button>}
+      {food.code && <p className="note">Los datos vienen de la etiqueta o de Open Food Facts, una base abierta hecha por voluntarios. Compáralos con el paquete y corrígelos si hace falta.</p>}
 
       <h3>¿En qué comida?</h3>
       <div className="chips" role="group" aria-label="Comida">

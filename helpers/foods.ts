@@ -16,6 +16,11 @@ export interface Food {
   /** Otros nombres con los que se puede buscar. */
   alias?: string;
   own?: boolean;
+  /** Código de barras, si vino de un producto. */
+  code?: string;
+  unit?: "g" | "ml";
+  /** Contenido de todo el paquete, en g o ml. */
+  pack?: number;
 }
 
 type Row = [id: string, emoji: string, name: string, portion: string, g: number, kcal: number, p: number, c: number, f: number, alias?: string];

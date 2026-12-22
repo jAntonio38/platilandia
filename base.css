@@ -134,3 +134,10 @@ textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; pa
 .toast { position: fixed; z-index: 6; inset: auto 0 calc(96px + var(--safe-bottom)); margin: auto; width: min(calc(100% - 32px), 460px); display: flex; align-items: center; gap: 12px; background: #14204d; color: #fff; border-radius: 16px; padding: 6px 8px 6px 16px; min-height: 52px; font-weight: 600; }
 .toast span { flex: 1; } .toast button { min-height: 44px; padding: 0 12px; color: var(--yellow); font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* código de barras */
+.search-row { display: flex; gap: 8px; } .search-row .search { flex: 1; }
+.scan { width: 52px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 14px; background: var(--cobalt); color: var(--on-cobalt); }
+.scan svg.lucide { width: 26px; height: 26px; }
+.scan-box { display: flex; flex-direction: column; gap: 10px; min-height: 34dvh; padding-top: 6px; } .scan-box .btn { flex: none; }
+.note { font-size: 14px; color: var(--mute); background: var(--soft); border-radius: 12px; padding: 10px 12px; margin-top: 12px; }

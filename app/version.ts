@@ -13,6 +13,16 @@ export interface Release {
 /** Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub. */
 export const CHANGELOG: Release[] = [
   {
+    version: "2",
+    date: "22 dic 2026",
+    notes: [
+      "Escanea el código de barras de un producto y sus calorías salen solas.",
+      "Si un producto no está, copias la etiqueta una vez y queda guardado con su código.",
+      "Botón «Me comí todo» para registrar el paquete completo.",
+      "Firma fija: desde ahora cada versión se instala encima de la anterior y tus datos se quedan.",
+    ],
+  },
+  {
     version: "1",
     date: "22 dic 2026",
     notes: [

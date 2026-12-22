@@ -4,6 +4,7 @@ import { AmountSheet } from "../components/AmountSheet";
 import { Favorites } from "../components/Favorites";
 import { GoalSheet } from "../components/GoalSheet";
 import { OwnFoodSheet } from "../components/OwnFoodSheet";
+import { ScanSheet } from "../components/ScanSheet";
 import { PickSheet } from "../components/PickSheet";
 import { Settings } from "../components/Settings";
 import { Today } from "../components/Today";
@@ -19,7 +20,8 @@ type View =
   | { t: "pick"; meal: MealId }
   | { t: "amount"; food: Food; meal: MealId; from: "pick" | "page" }
   | { t: "edit"; entry: Entry }
-  | { t: "own"; food?: Food; name?: string; meal: MealId; from: "pick" | "page" }
+  | { t: "scan"; meal: MealId }
+  | { t: "own"; food?: Food; name?: string; code?: string; meal: MealId; from: "pick" | "page" }
   | { t: "goal" };
 
 const TABS = [
@@ -69,7 +71,7 @@ export default function App() {
 
   const close = useCallback(() => { setView(null); setQuery(""); }, []);
   const back = useCallback(() => {
-    if (view && (view.t === "amount" || view.t === "own") && view.from === "pick") setView({ t: "pick", meal: view.meal });
+    if (view && (view.t === "scan" || ((view.t === "amount" || view.t === "own") && view.from === "pick"))) setView({ t: "pick", meal: view.meal });
     else close();
   }, [view, close]);
 
@@ -86,12 +88,14 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
 
   const mealName = (m: MealId) => MEALS.find((x) => x.id === m)!.name.toLowerCase();
+  // Un producto escaneado se guarda al usarlo: la próxima vez sale sin internet.
+  const keep = (food: Food) => (food.code && !data.own.some((f) => f.id === food.id) ? [food, ...data.own] : data.own);
   const add = (food: Food, qty: number, meal: MealId, on: string) => {
     const id = newId();
     setToast({ msg: `${food.name}: agregado a ${mealName(meal)}`, undo: (d) => ({ ...d, entries: d.entries.filter((e) => e.id !== id) }) });
-    setData({ ...data, entries: [...data.entries, { id, day: on, meal, food, qty }] });
+    setData({ ...data, own: keep(food), entries: [...data.entries, { id, day: on, meal, food, qty }] });
   };
-  const toggleFav = (id: string) => setData({ ...data, favs: data.favs.includes(id) ? data.favs.filter((x) => x !== id) : [id, ...data.favs] });
+  const toggleFav = ({ id, ...rest }: Food) => setData({ ...data, own: keep({ id, ...rest }), favs: data.favs.includes(id) ? data.favs.filter((x) => x !== id) : [id, ...data.favs] });
   const openTab = (t: Tab) => { if (t === "hoy") setDay(today); setTab(t); };
   // En Favoritos se agrega siempre a hoy; en las demás pantallas, al día que se está viendo.
   const target = tab === "hoy" ? day : today;
@@ -120,15 +124,18 @@ export default function App() {
         {TABS.slice(2).map((t) => <NavBtn key={t.id} {...t} on={tab === t.id} go={() => openTab(t.id)} />)}
       </nav>
 
-      {view?.t === "pick" && <PickSheet data={data} title={`Agregar a ${mealName(view.meal)}`} query={query} setQuery={setQuery} onClose={close} onPick={(food) => setView({ t: "amount", food, meal: view.meal, from: "pick" })} onNew={() => setView({ t: "own", name: query.trim(), meal: view.meal, from: "pick" })} />}
-      {view?.t === "amount" && <AmountSheet key={view.food.id} food={view.food} meal={view.meal} qty={1} editing={false} fav={data.favs.includes(view.food.id)} onFav={() => toggleFav(view.food.id)}
+      {view?.t === "pick" && <PickSheet data={data} title={`Agregar a ${mealName(view.meal)}`} query={query} setQuery={setQuery} onClose={close} onPick={(food) => setView({ t: "amount", food, meal: view.meal, from: "pick" })} onScan={() => setView({ t: "scan", meal: view.meal })} onNew={() => setView({ t: "own", name: query.trim(), meal: view.meal, from: "pick" })} />}
+      {view?.t === "scan" && <ScanSheet own={data.own} onClose={close} onBack={back}
+        onFood={(food) => setView({ t: "amount", food, meal: view.meal, from: "pick" })}
+        onManual={(code, name) => setView({ t: "own", code, name, meal: view.meal, from: "pick" })} />}
+      {view?.t === "amount" && <AmountSheet key={view.food.id} food={view.food} meal={view.meal} qty={1} editing={false} fav={data.favs.includes(view.food.id)} onFav={() => toggleFav(view.food)}
         onEditFood={view.food.own ? () => setView({ t: "own", food: view.food, meal: view.meal, from: view.from }) : undefined}
         onSave={(qty, meal) => { add(view.food, qty, meal, target); close(); }} onClose={close} onBack={view.from === "pick" ? back : undefined} />}
-      {view?.t === "edit" && <AmountSheet food={view.entry.food} meal={view.entry.meal} qty={view.entry.qty} editing fav={data.favs.includes(view.entry.food.id)} onFav={() => toggleFav(view.entry.food.id)}
+      {view?.t === "edit" && <AmountSheet food={view.entry.food} meal={view.entry.meal} qty={view.entry.qty} editing fav={data.favs.includes(view.entry.food.id)} onFav={() => toggleFav(view.entry.food)}
         onSave={(qty, meal) => { setData({ ...data, entries: data.entries.map((e) => (e.id === view.entry.id ? { ...e, qty, meal } : e)) }); close(); }}
         onDelete={() => { setToast({ msg: `${view.entry.food.name}: borrado`, undo: (d) => ({ ...d, entries: [...d.entries, view.entry] }) }); setData({ ...data, entries: data.entries.filter((e) => e.id !== view.entry.id) }); close(); }} onClose={close} />}
-      {view?.t === "own" && <OwnFoodSheet food={view.food} name={view.name} onClose={close} onBack={view.from === "pick" ? back : undefined}
-        onSave={(food) => { setData({ ...data, own: view.food ? data.own.map((f) => (f.id === food.id ? food : f)) : [food, ...data.own] }); setView({ t: "amount", food, meal: view.meal, from: view.from }); }}
+      {view?.t === "own" && <OwnFoodSheet food={view.food} name={view.name} code={view.code} onClose={close} onBack={view.from === "pick" ? back : undefined}
+        onSave={(food) => { setData({ ...data, own: data.own.some((f) => f.id === food.id) ? data.own.map((f) => (f.id === food.id ? food : f)) : [food, ...data.own] }); setView({ t: "amount", food, meal: view.meal, from: view.from }); }}
         onDelete={view.food ? () => { const food = view.food!, id = food.id, wasFav = data.favs.includes(id); setToast({ msg: `${food.name}: borrado de tus alimentos`, undo: (d) => ({ ...d, own: [food, ...d.own], favs: wasFav ? [id, ...d.favs] : d.favs }) }); setData({ ...data, own: data.own.filter((f) => f.id !== id), favs: data.favs.filter((x) => x !== id) }); close(); } : undefined} />}
       {view?.t === "goal" && <GoalSheet goal={data.goal} body={data.body} onClose={close} onSave={(g, body) => { setData({ ...data, goal: g, body }); close(); }} />}
 

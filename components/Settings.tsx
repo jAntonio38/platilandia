@@ -62,7 +62,7 @@ export function Settings({ data, goal, onGoal, onRestore, say }: { data: Data; g
           {CHANGELOG.map((r) => <div key={r.version}><b>Versión {r.version}</b> <small>{r.date}</small><ul>{r.notes.map((n) => <li key={n}>{n}</li>)}</ul></div>)}
         </details>
       </section>
-      <p className="hint">Las calorías incluidas son promedios aproximados: una receta casera puede variar bastante. Platilandia no sustituye a un profesional de la salud.</p>
+      <p className="hint">Las calorías incluidas son promedios aproximados: una receta casera puede variar bastante. Los productos escaneados vienen de Open Food Facts (openfoodfacts.org), con licencia ODbL. Platilandia no sustituye a un profesional de la salud.</p>
     </>
   );
 }

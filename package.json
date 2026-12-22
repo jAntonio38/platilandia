@@ -9,12 +9,14 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "check:foods": "tsx scripts/check-foods.ts",
+    "check:barcode": "tsx scripts/check-barcode.ts",
     "android:sync": "npm run build && npx cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
     "@capacitor/app": "^9.0.3",
     "@capacitor/app-launcher": "^9.0.3",
+    "@capacitor/barcode-scanner": "^4.0.1",
     "@capacitor/core": "^9.2.0",
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/figtree": "^5.3.1",
