@@ -1,0 +1,24 @@
+// Datos de la versión, puestos al compilar (vite.config.ts).
+declare const __PLATI_VERSION__: string;
+
+/** Número de versión ("3"), o vacío si se compiló fuera de GitHub. */
+export const APP_VERSION = __PLATI_VERSION__;
+
+export interface Release {
+  version: string;
+  date: string;
+  notes: string[];
+}
+
+/** Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub. */
+export const CHANGELOG: Release[] = [
+  {
+    version: "1",
+    date: "22 dic 2026",
+    notes: [
+      "Primera versión: registro de comidas, favoritos, meta diaria y resumen de la semana.",
+      "Más de 130 alimentos incluidos, y puedes crear los tuyos.",
+      "Copia de seguridad para no perder tus datos.",
+    ],
+  },
+];
