@@ -3,7 +3,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useSheetDrag } from "../helpers/useSheetDrag";
 import { ChevronLeft, X } from "lucide-react";
 
-export function Sheet({ title, onClose, onBack, children, foot }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode; foot?: ReactNode }) {
+/** noDrag: sin cerrar arrastrando (hojas que guardan algo que se perdería, como la foto o la grabación). */
+export function Sheet({ title, onClose, onBack, children, foot, noDrag }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode; foot?: ReactNode; noDrag?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   // Se cierra bajando la rayita o la cabecera con el dedo.
@@ -22,8 +23,8 @@ export function Sheet({ title, onClose, onBack, children, foot }: { title: strin
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
     >
       <div className="sheet-in" ref={inner}>
-        <div className="sheet-grab" {...drag}><span /></div>
-        <div className="sheet-head" {...drag}>
+        {!noDrag && <div className="sheet-grab" {...drag}><span /></div>}
+        <div className="sheet-head" {...(noDrag ? {} : drag)}>
           {onBack && <button type="button" className="icon-btn" aria-label="Volver" onClick={onBack}><ChevronLeft /></button>}
           <h2>{title}</h2>
           <button type="button" className="icon-btn" aria-label="Cerrar" onClick={onClose}><X /></button>

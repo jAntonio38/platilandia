@@ -108,7 +108,7 @@ export function AiSheet({ meal: meal0, own, onAdd, onClose, onBack }: { meal: Me
 
   if (!ready) {
     return (
-      <Sheet title="Foto, texto o voz" onClose={onClose} onBack={onBack}>
+      <Sheet noDrag title="Foto, texto o voz" onClose={onClose} onBack={onBack}>
         <form onSubmit={enter}>
           <p>Escribe tu código de acceso. Solo se pide la primera vez.</p>
           <label className="field"><span>Código de acceso</span><span className="inp"><input autoCapitalize="none" autoComplete="off" spellCheck={false} value={codeText} onChange={(e) => setCodeText(e.target.value)} /></span></label>
