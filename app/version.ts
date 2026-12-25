@@ -13,6 +13,14 @@ export interface Release {
 /** Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub. */
 export const CHANGELOG: Release[] = [
   {
+    version: "7",
+    date: "25 dic 2026",
+    notes: [
+      "Actualiza sin salir de la app: toca «Actualizar», mira cómo avanza la descarga y luego «Instalar». La primera vez Android pide permitirlo. (Tus datos se quedan.) Esta versión todavía se instala como antes; las siguientes, ya desde la app.",
+      "Desliza a los lados para cambiar entre Hoy, Semana, Favoritos y Ajustes; la marca de la barra de abajo se mueve con la pestaña.", "Las hojas que salen de abajo se cierran bajando la rayita con el dedo.",
+    ],
+  },
+  {
     version: "6",
     date: "22 dic 2026",
     notes: [

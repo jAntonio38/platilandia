@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useSwipeTabs } from "../helpers/useSwipeTabs";
 import { CalendarDays, Plus, Settings as Gear, Star, Utensils } from "lucide-react";
 import { AiSheet } from "../components/AiSheet";
 import { AmountSheet } from "../components/AmountSheet";
@@ -113,13 +114,31 @@ export default function App() {
   const known = (id: string) => data.own.some((f) => f.id === id) || FOODS.some((f) => f.id === id);
   const toggleFav = ({ id, ...rest }: Food) => setData({ ...data, own: known(id) ? data.own : [{ id, ...rest, own: true }, ...data.own], favs: data.favs.includes(id) ? data.favs.filter((x) => x !== id) : [id, ...data.favs] });
   const openTab = (t: Tab) => { if (t === "hoy") setDay(today); setTab(t); };
+  // Deslizar a los lados cambia de pestaña (en el orden de la barra de abajo).
+  const mainRef = useRef<HTMLElement>(null);
+  const tabIndex = TABS.findIndex((t) => t.id === tab);
+  const swipe = useSwipeTabs(mainRef, tabIndex, TABS.length, (i) => openTab(TABS[i].id), !view);
+  // La marca de la pestaña elegida se desliza hasta su botón.
+  const navRef = useRef<HTMLElement>(null);
+  const indRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const b = navRef.current?.querySelector<HTMLElement>(".nav[aria-current]"), ind = indRef.current;
+      if (!b || !ind) return;
+      ind.style.width = `${b.offsetWidth}px`;
+      ind.style.transform = `translateX(${b.offsetLeft}px)`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [tab]);
   // En Favoritos se agrega siempre a hoy; en las demás pantallas, al día que se está viendo.
   const target = tab === "hoy" ? day : today;
 
   return (
     <>
       {splash && <JJStudioIntro onDone={() => setSplash(false)} />}
-      <main>
+      <main ref={mainRef} {...swipe}>
         {(update || upStep.step !== "idle") && tab === "hoy" && (
           <div className="upd">
             <UpdateBox latest={update} keeps="tus datos" onLater={update ? () => { snooze(update); setUpdate(null); } : undefined} />
@@ -131,7 +150,8 @@ export default function App() {
         {tab === "ajustes" && <Settings data={data} goal={goal} say={(msg) => setToast({ msg })} onGoal={() => setView({ t: "goal" })} onRestore={(d) => { setToast({ msg: "Datos recuperados", undo: () => data }); setData(d); }} />}
       </main>
 
-      <nav aria-label="Secciones">
+      <nav aria-label="Secciones" ref={navRef}>
+        <span className="nav-ind" ref={indRef} aria-hidden="true" />
         {TABS.slice(0, 2).map((t) => <NavBtn key={t.id} {...t} on={tab === t.id} go={() => openTab(t.id)} />)}
         <button type="button" className="fab" aria-label="Agregar comida" onClick={() => setView({ t: "pick", meal: mealNow() })}><Plus /></button>
         {TABS.slice(2).map((t) => <NavBtn key={t.id} {...t} on={tab === t.id} go={() => openTab(t.id)} />)}
