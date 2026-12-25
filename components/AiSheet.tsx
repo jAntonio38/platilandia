@@ -123,7 +123,7 @@ export function AiSheet({ meal: meal0, own, onAdd, onClose, onBack }: { meal: Me
   if (result) {
     const total = result.items.reduce((s, x) => s + Math.round(x.food.kcal * x.qty), 0);
     return (
-      <Sheet title="Revisa antes de agregar" onClose={onClose} onBack={again} foot={result.items.length > 0 &&
+      <Sheet noDrag title="Revisa antes de agregar" onClose={onClose} onBack={again} foot={result.items.length > 0 &&
         <button type="button" className="btn main wide" disabled={busy || form} onClick={() => onAdd(result.items, meal)}>Agregar {fmt(total)} kcal</button>}>
         <div aria-busy={busy} className={busy ? "dim" : ""}>
           {photo && <img className="shot" src={photo} alt="Tu foto" />}
@@ -161,7 +161,7 @@ export function AiSheet({ meal: meal0, own, onAdd, onClose, onBack }: { meal: Me
   }
 
   return (
-    <Sheet title="Foto, texto o voz" onClose={onClose} onBack={onBack} foot={!rec &&
+    <Sheet noDrag title="Foto, texto o voz" onClose={onClose} onBack={onBack} foot={!rec &&
       <button type="button" className="btn main wide" disabled={busy || (!text.trim() && !photo)} onClick={() => void send({ text: text.trim(), image: photo })}>{busy ? "Analizando…" : "Analizar"}</button>}>
       <input ref={cam} type="file" accept="image/*" capture="environment" hidden onChange={pick} />
       <input ref={gal} type="file" accept="image/*" hidden onChange={pick} />
