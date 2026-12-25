@@ -15,7 +15,9 @@ import { FOODS, type Food } from "../helpers/foods";
 import { dayKey } from "../helpers/dates";
 import { loadData, mealNow, MEALS, newId, saveData, type Data, type Entry, type MealId } from "../helpers/store";
 import { setBackHandler } from "./nativeShell";
-import { autoCheckForUpdate, downloadUpdate, snooze, snoozed } from "./updates";
+import { autoCheckForUpdate, snooze, snoozed } from "./updates";
+import { pendingUpdate, useUpdateStep } from "./inAppUpdate";
+import { UpdateBox } from "../components/UpdateBox";
 
 type Tab = "hoy" | "semana" | "fav" | "ajustes";
 type View =
@@ -51,7 +53,16 @@ export default function App() {
     if (!saveData(data)) setToast({ msg: "No se pudo guardar: el teléfono no tiene espacio." });
   }, [data]);
 
-  useEffect(() => autoCheckForUpdate((n) => { if (!snoozed(n)) setUpdate(n); }), []);
+  useEffect(() => {
+    let off = () => undefined as void;
+    // Si quedó una versión descargada sin instalar, se ofrece «Instalar»; si no, se busca una nueva.
+    void pendingUpdate().then((ready) => {
+      if (ready) { setUpdate(ready); return; }
+      off = autoCheckForUpdate((n) => { if (!snoozed(n)) setUpdate(n); });
+    });
+    return () => { off(); };
+  }, []);
+  const upStep = useUpdateStep();
 
   // Si la app se queda abierta de un día para otro, al volver muestra el día nuevo.
   useEffect(() => {
@@ -109,13 +120,9 @@ export default function App() {
     <>
       {splash && <JJStudioIntro onDone={() => setSplash(false)} />}
       <main>
-        {update && tab === "hoy" && (
-          <div className="upd" role="status">
-            <div><b>Hay una versión nueva ({update})</b><p>Instálala encima: tus datos se quedan.</p></div>
-            <div className="foot-row">
-              <button type="button" className="btn quiet" onClick={() => { snooze(update); setUpdate(null); }}>Ahora no</button>
-              <button type="button" className="btn main" onClick={() => void downloadUpdate()}>Descargar</button>
-            </div>
+        {(update || upStep.step !== "idle") && tab === "hoy" && (
+          <div className="upd">
+            <UpdateBox latest={update} keeps="tus datos" onLater={update ? () => { snooze(update); setUpdate(null); } : undefined} />
           </div>
         )}
         {tab === "hoy" && <Today data={data} goal={goal} day={day} today={today} setDay={setDay} onGoal={() => setView({ t: "goal" })} onAdd={(meal) => setView({ t: "pick", meal })} onEdit={(entry) => setView({ t: "edit", entry })} />}

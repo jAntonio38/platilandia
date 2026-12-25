@@ -1,0 +1,44 @@
+name: Compilar para probar (sin publicar)
+
+# En las ramas de trabajo: compila la web y el APK para comprobar que todo funciona,
+# también el código nativo de Android. No firma ni crea ninguna versión en "Releases".
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Licencias del SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Web
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+          npx cap sync android
+
+      - name: APK (sin firmar, solo para comprobar)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon

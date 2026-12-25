@@ -1,7 +1,5 @@
 // Busca si hay una versión nueva de Platilandia en GitHub (el repositorio es público,
 // así que no hace falta iniciar sesión). Al abrir la app se mira como mucho cada 6 horas.
-import { Capacitor } from "@capacitor/core";
-import { AppLauncher } from "@capacitor/app-launcher";
 import { APP_VERSION } from "./version";
 
 const API = "https://api.github.com/repos/jAntonio38/platilandia/releases/latest";
@@ -72,19 +70,6 @@ export function autoCheckForUpdate(onNew: (latest: number) => void): () => void 
     alive = false;
     window.clearTimeout(t);
   };
-}
-
-/** Abre la descarga en el navegador del teléfono (que guarda el APK y ofrece abrirlo). */
-export async function downloadUpdate() {
-  if (Capacitor.isNativePlatform()) {
-    try {
-      const r = await AppLauncher.openUrl({ url: APK_URL });
-      if (r.completed) return;
-    } catch {
-      // se intenta como en la web
-    }
-  }
-  window.open(APK_URL, "_blank", "noopener");
 }
 
 // "Ahora no" en el aviso: se esconde un día para esa versión.

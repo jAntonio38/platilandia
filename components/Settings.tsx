@@ -2,12 +2,15 @@ import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { parseData, type Data } from "../helpers/store";
 import { fmt } from "../helpers/dates";
-import { checkForUpdate, downloadUpdate } from "../app/updates";
+import { checkForUpdate } from "../app/updates";
+import { useUpdateStep } from "../app/inAppUpdate";
+import { UpdateBox } from "./UpdateBox";
 import { APP_VERSION, CHANGELOG } from "../app/version";
 import { JJStudioCard } from "./JJStudio";
 
 export function Settings({ data, goal, onGoal, onRestore, say }: { data: Data; goal: number; onGoal: () => void; onRestore: (d: Data) => void; say: (m: string) => void }) {
   const [upd, setUpd] = useState<"" | "busy" | "new" | "current" | "error">("");
+  const step = useUpdateStep();
   const [restore, setRestore] = useState(false);
   const [text, setText] = useState("");
   const [manual, setManual] = useState("");
@@ -57,7 +60,7 @@ export function Settings({ data, goal, onGoal, onRestore, say }: { data: Data; g
       <section className="card pad">
         <h2>Versión {APP_VERSION || "de prueba"}</h2>
         <p aria-live="polite">{upd === "new" ? "Hay una versión nueva." : upd === "current" ? "Tienes la última versión." : upd === "error" ? "No se pudo revisar. Comprueba tu internet e inténtalo de nuevo." : upd === "busy" ? "Buscando…" : "La app avisa sola cuando hay una nueva."}</p>
-        {upd === "new" ? <button type="button" className="btn main wide" onClick={() => void downloadUpdate()}>Descargar</button>
+        {upd === "new" || step.step !== "idle" ? <div className="upd upd-in"><UpdateBox keeps="tus datos" bare /></div>
           : <button type="button" className="btn quiet wide" disabled={upd === "busy"} onClick={check}>Buscar actualizaciones</button>}
         <details><summary>Novedades</summary>
           {CHANGELOG.map((r) => <div key={r.version}><b>Versión {r.version}</b> <small>{r.date}</small><ul>{r.notes.map((n) => <li key={n}>{n}</li>)}</ul></div>)}

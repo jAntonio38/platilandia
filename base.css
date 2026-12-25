@@ -130,7 +130,9 @@ textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; pa
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 10px; } .emojis .dish { width: 48px; height: 48px; } .emojis .dish[aria-pressed="false"] { border-color: var(--line); } .emojis .dish[aria-pressed="true"] { outline: 3px solid var(--yellow); }
 
-.upd { background: var(--card); border-radius: 20px; padding: 14px 16px; margin: 6px 0; } .upd p { color: var(--mute); margin-bottom: 10px; }
+.upd { background: var(--card); border-radius: 20px; padding: 14px 16px; margin: 6px 0; --ub-accent: var(--cobalt); --ub-quiet: var(--line); } .upd p { color: var(--mute); }
+.upd-in { padding: 0; margin: 4px 0 0; background: none; }
+.upd .ub-go { color: var(--card); }
 .toast { position: fixed; z-index: 6; inset: auto 0 calc(96px + var(--safe-bottom)); margin: auto; width: min(calc(100% - 32px), 460px); display: flex; align-items: center; gap: 12px; background: #14204d; color: #fff; border-radius: 16px; padding: 6px 8px 6px 16px; min-height: 52px; font-weight: 600; }
 .toast span { flex: 1; } .toast button { min-height: 44px; padding: 0 12px; color: var(--yellow); font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

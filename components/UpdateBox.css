@@ -1,0 +1,14 @@
+/* Recuadro de versión nueva (mismo archivo en las apps de JJ Studio). Colores con --ub-accent. */
+.ub { display: flex; flex-direction: column; gap: 8px; }
+.ub-title { font-size: 1.05em; }
+.ub-text { margin: 0; line-height: 1.4; }
+.ub-err { color: #c2410c; }
+.ub-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.ub-go, .ub-later { flex: 1 1 140px; min-height: 48px; padding: 6px 18px; border: 0; border-radius: 16px; font: inherit; font-weight: 800; cursor: pointer; }
+.ub-go { background: var(--ub-accent, #ff5d3d); color: #fff; }
+.ub-later { background: var(--ub-quiet, rgba(0, 0, 0, .08)); color: inherit; }
+.ub-bar { height: 12px; border-radius: 999px; overflow: hidden; background: var(--ub-quiet, rgba(0, 0, 0, .08)); }
+.ub-bar i { display: block; height: 100%; border-radius: inherit; background: var(--ub-accent, #ff5d3d); transition: width .25s ease; }
+.ub-bar i.ub-indet { animation: ub-slide 1.2s ease-in-out infinite; }
+@keyframes ub-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
+@media (prefers-reduced-motion: reduce) { .ub-bar i.ub-indet { animation: none; } }
