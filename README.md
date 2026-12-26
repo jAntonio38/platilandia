@@ -42,7 +42,7 @@ Después de cambiar una variable hay que volver a publicar (*Deployments → Red
 
 Cada cambio en `main` compila un APK y lo publica en **Releases**. Ábrelo en el teléfono y permite
 "instalar apps de origen desconocido" si te lo pide. La app avisa cuando hay una versión nueva.
-Es un APK de prueba (debug): no sirve para subirlo a Google Play.
+Es un APK para instalar a mano: Google Play pide otro formato (AAB).
 
 ### La firma
 

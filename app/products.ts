@@ -1,10 +1,14 @@
 // Cámara del teléfono y consulta a Open Food Facts.
-import { Capacitor, CapacitorHttp } from "@capacitor/core";
+import { Capacitor, CapacitorHttp, registerPlugin } from "@capacitor/core";
 import { cleanBarcode, readProduct, type Found } from "../helpers/barcode";
 import { APP_VERSION } from "./version";
 
 const API = "https://world.openfoodfacts.org/api/v3/product";
 const FIELDS = "code,product_name,product_name_es,brands,serving_quantity,serving_quantity_unit,product_quantity,product_quantity_unit,nutrition_data_per,nutriments";
+
+// Se llama directo al lector de Android: el paquete de JavaScript trae además un lector para páginas web
+// (370 KB) que aquí no se usa. Los números son los del plugin: 17 = cualquier código, 1 = cámara trasera, 3 = gira solo.
+const Scanner = registerPlugin<{ scanBarcode(o: object): Promise<{ ScanResult: string }> }>("CapacitorBarcodeScanner");
 
 export const hasScanner = () => Capacitor.isNativePlatform();
 
@@ -12,14 +16,17 @@ export type Scan = { status: "ok"; code: string } | { status: "cancel" | "denied
 
 export async function scan(): Promise<Scan> {
   try {
-    const { CapacitorBarcodeScanner, CapacitorBarcodeScannerTypeHint, CapacitorBarcodeScannerAndroidScanningLibrary } = await import("@capacitor/barcode-scanner");
-    const r = await CapacitorBarcodeScanner.scanBarcode({
-      hint: CapacitorBarcodeScannerTypeHint.ALL,
+    const r = await Scanner.scanBarcode({
+      hint: 17,
+      cameraDirection: 1,
+      scanOrientation: 3,
+      scanButton: false,
+      scanText: " ",
       scanInstructions: "Apunta al código de barras",
       cancelButtonAccessibilityLabel: "Cancelar",
       torchButtonOnAccessibilityLabel: "Apagar la luz",
       torchButtonOffAccessibilityLabel: "Encender la luz",
-      android: { scanningLibrary: CapacitorBarcodeScannerAndroidScanningLibrary.MLKIT },
+      android: { scanningLibrary: "mlkit" },
     });
     const code = cleanBarcode(r.ScanResult);
     return code ? { status: "ok", code } : { status: "invalid" };

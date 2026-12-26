@@ -41,13 +41,17 @@ android {
             }
         }
     }
+    // El lector de códigos va comprimido: la descarga pesa bastante menos.
+    packagingOptions { jniLibs { useLegacyPackaging = true } }
     buildTypes {
         debug {
             if (firmaFile.exists()) signingConfig signingConfigs.fija
         }
+        // La que se publica: código recortado y optimizado por Android (R8).
         release {
-            if (firmaFile.exists()) signingConfig signingConfigs.fija
+            signingConfig firmaFile.exists() ? signingConfigs.fija : signingConfigs.debug
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

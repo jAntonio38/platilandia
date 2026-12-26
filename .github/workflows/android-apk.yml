@@ -64,16 +64,16 @@ jobs:
           } > android/app/firma.properties
           echo "huella de la firma: $(sha256sum android/app/platilandia-firma.jks | cut -c1-16)"
 
-      - name: Compilar el APK (debug)
+      - name: Compilar el APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
       - name: Renombrar
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk platilandia-${{ github.run_number }}.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk Platilandia.apk
+          cp android/app/build/outputs/apk/release/app-release.apk platilandia-${{ github.run_number }}.apk
+          cp android/app/build/outputs/apk/release/app-release.apk Platilandia.apk
 
       - name: Ver la firma
         run: |

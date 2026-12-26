@@ -51,7 +51,18 @@ export default function App() {
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    if (!saveData(data)) setToast({ msg: "No se pudo guardar: el teléfono no tiene espacio." });
+    // Primero se dibuja la pantalla y enseguida se guarda. Si la app pasa al fondo antes, se guarda en ese momento.
+    let pending = true;
+    const save = () => {
+      if (!pending) return;
+      pending = false;
+      if (!saveData(data)) setToast({ msg: "No se pudo guardar: el teléfono no tiene espacio." });
+    };
+    const t = window.setTimeout(save, 30);
+    const now = () => { if (document.hidden) save(); };
+    document.addEventListener("visibilitychange", now);
+    window.addEventListener("pagehide", save);
+    return () => { window.clearTimeout(t); document.removeEventListener("visibilitychange", now); window.removeEventListener("pagehide", save); };
   }, [data]);
 
   useEffect(() => {

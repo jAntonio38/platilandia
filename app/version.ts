@@ -13,6 +13,14 @@ export interface Release {
 /** Novedades de cada versión, lo más nuevo arriba. El número es el de la compilación en GitHub. */
 export const CHANGELOG: Release[] = [
   {
+    version: "8",
+    date: "26 dic 2026",
+    notes: [
+      "App optimizada: abre y responde más rápido, y la descarga pesa mucho menos.",
+      "Buscar alimentos, ver la lista completa y guardar una comida es más ágil, aunque tengas meses de registros.",
+    ],
+  },
+  {
     version: "7",
     date: "25 dic 2026",
     notes: [

@@ -19,12 +19,18 @@ export const weekStart = (key: string) => addDays(key, -((dayDate(key).getDay() 
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+// Crear un formateador es lento; se hacen una sola vez.
+const LONG = new Intl.DateTimeFormat("es", { weekday: "long", day: "numeric", month: "short" });
+const SHORT = new Intl.DateTimeFormat("es", { day: "numeric", month: "short" });
+const WEEKDAY = new Intl.DateTimeFormat("es", { weekday: "long" });
+const NUM = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 1 });
+
 export function dayLabel(key: string, today: string) {
   if (key === today) return "Hoy";
   if (key === addDays(today, -1)) return "Ayer";
-  return cap(new Intl.DateTimeFormat("es", { weekday: "long", day: "numeric", month: "short" }).format(dayDate(key)));
+  return cap(LONG.format(dayDate(key)));
 }
 
-export const shortDate = (key: string) => new Intl.DateTimeFormat("es", { day: "numeric", month: "short" }).format(dayDate(key));
-export const weekday = (key: string) => cap(new Intl.DateTimeFormat("es", { weekday: "long" }).format(dayDate(key)));
-export const fmt = (n: number) => new Intl.NumberFormat("es-MX", { maximumFractionDigits: 1 }).format(n);
+export const shortDate = (key: string) => SHORT.format(dayDate(key));
+export const weekday = (key: string) => cap(WEEKDAY.format(dayDate(key)));
+export const fmt = (n: number) => NUM.format(n);

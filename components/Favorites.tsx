@@ -4,8 +4,8 @@ import { MEALS, type Data, type MealId } from "../helpers/store";
 import { FoodRow } from "./FoodRow";
 
 export function Favorites({ data, meal, onOpen, onQuick, onNew }: { data: Data; meal: MealId; onOpen: (f: Food) => void; onQuick: (f: Food) => void; onNew: () => void }) {
-  const all = [...data.own, ...FOODS];
-  const favs = data.favs.map((id) => all.find((f) => f.id === id)).filter((f): f is Food => !!f);
+  const byId = new Map([...data.own, ...FOODS].map((f) => [f.id, f]));
+  const favs = data.favs.map((id) => byId.get(id)).filter((f): f is Food => !!f);
   const own = data.own.filter((f) => !data.favs.includes(f.id));
   const list = (foods: Food[]) => (
     <ul className="foods card">

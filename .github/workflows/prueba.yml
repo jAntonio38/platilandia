@@ -1,7 +1,8 @@
 name: Compilar para probar (sin publicar)
 
 # En las ramas de trabajo: compila la web y el APK para comprobar que todo funciona,
-# también el código nativo de Android. No firma ni crea ninguna versión en "Releases".
+# también el código nativo de Android. No crea ninguna versión en "Releases".
+# Después instala en un Android virtual la versión publicada, registra una comida y pone encima la nueva.
 on:
   push:
     branches-ignore: [main]
@@ -13,7 +14,7 @@ permissions:
 jobs:
   compilar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
 
@@ -37,8 +38,34 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: APK (sin firmar, solo para comprobar)
+      - name: APK (misma firma, para probar la actualización)
         working-directory: android
+        env:
+          PLATI_FIRMA: ${{ secrets.PLATI_FIRMA }}
+          PLATI_FIRMA_CLAVE: ${{ secrets.PLATI_FIRMA_CLAVE }}
         run: |
+          printf '%s' "$PLATI_FIRMA" | tr -d ' \r\n' | base64 -d > app/platilandia-firma.jks
+          printf 'storeFile=platilandia-firma.jks\nstorePassword=%s\nkeyAlias=platilandia\nkeyPassword=%s\n' "$PLATI_FIRMA_CLAVE" "$PLATI_FIRMA_CLAVE" > app/firma.properties
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          # Número alto: para Android tiene que ser más nueva que la publicada.
+          GITHUB_RUN_NUMBER=900000 ./gradlew assembleRelease --no-daemon
+
+      - name: Android virtual
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          IMG="system-images;android-35;google_apis;x86_64"
+          (yes || true) | sdkmanager --install emulator platform-tools "$IMG" > /dev/null
+          echo no | avdmanager create avd -n prueba -k "$IMG" -d pixel_6
+          nohup emulator -avd prueba -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back virtualscene > emulador.log 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          curl -fsSL -o publicada.apk "https://github.com/${{ github.repository }}/releases/latest/download/Platilandia.apk"
+          python3 scripts/probar-apk.py publicada.apk android/app/build/outputs/apk/release/app-release.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prueba
+          path: prueba/
+          retention-days: 5

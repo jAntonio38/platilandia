@@ -4,9 +4,12 @@ import { addDays, fmt, shortDate, weekday, weekStart } from "../helpers/dates";
 
 export function Week({ data, goal, day, today, setDay, onOpen }: { data: Data; goal: number; day: string; today: string; setDay: (d: string) => void; onOpen: (d: string) => void }) {
   const start = weekStart(day);
+  const first = addDays(start, 0), last = addDays(start, 6);
+  const week = data.entries.filter((e) => e.day >= first && e.day <= last);
   const days = Array.from({ length: 7 }, (_, i) => {
     const key = addDays(start, i);
-    return { key, kcal: totals(data.entries.filter((e) => e.day === key)).kcal, has: data.entries.some((e) => e.day === key) };
+    const list = week.filter((e) => e.day === key);
+    return { key, kcal: totals(list).kcal, has: list.length > 0 };
   });
   const logged = days.filter((d) => d.has);
   const avg = logged.length ? Math.round(logged.reduce((s, d) => s + d.kcal, 0) / logged.length) : 0;

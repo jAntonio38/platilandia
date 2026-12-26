@@ -60,6 +60,8 @@ main { max-width: 560px; margin: 0 auto; padding: calc(8px + var(--safe-top)) 16
 .meal h2 { flex: 1; } .meal header span { color: var(--mute); font-weight: 600; font-variant-numeric: tabular-nums; }
 .foods { padding: 0 8px 8px; } .foods.card { padding: 8px; }
 .food { display: flex; align-items: center; gap: 4px; }
+/* Las filas fuera de la pantalla no se dibujan hasta que hacen falta. */
+.sheet .food { content-visibility: auto; contain-intrinsic-size: auto 62px; }
 .food + .food { border-top: 1px solid var(--line); }
 .food-main { flex: 1; display: flex; align-items: center; gap: 12px; padding: 9px 8px; text-align: start; border-radius: 12px; }
 .food-main:active { background: var(--soft); }
