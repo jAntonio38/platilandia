@@ -14,7 +14,7 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: "8",
-    date: "26 dic 2026",
+    date: "29 dic 2026",
     notes: [
       "App optimizada: abre y responde más rápido, y la descarga pesa mucho menos.",
       "Buscar alimentos, ver la lista completa y guardar una comida es más ágil, aunque tengas meses de registros.",

@@ -165,7 +165,12 @@ shot("ajustes")
 
 log = adb("logcat", "-d")
 open("prueba/logcat.txt", "w").write(log)
-bad = [l for l in log.splitlines() if "FATAL EXCEPTION" in l or ("Capacitor" in l and " E " in l)]
-print("\n".join(bad[:20]))
-assert not any("FATAL" in l for l in bad), "FALLO: la app se cerró sola"
+lines = log.splitlines()
+# Solo cuentan los cierres de Platilandia: la herramienta que lee la pantalla (UiAutomation) también falla a veces.
+bad = [i for i, l in enumerate(lines) if "FATAL EXCEPTION" in l and any(f"Process: {APP}" in x for x in lines[i:i + 4])]
+native = [l for l in lines if "Fatal signal" in l and "platilandia" in l]
+for i in bad:
+    print("\n".join(lines[i:i + 12]))
+print("\n".join(native))
+assert not bad and not native, "FALLO: la app se cerró sola"
 print("ok: ningún cierre inesperado")
