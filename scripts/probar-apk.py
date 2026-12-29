@@ -64,6 +64,37 @@ def times(label):
     print(f"{label}: abre en {t[2]} ms (mediana de {t})")
 
 
+def online(label):
+    """Los dos servicios de internet: Open Food Facts y el servidor de la IA (con un código falso)."""
+    start()
+    tap(r"^Agregar comida$")
+    tap(r"^Escanear código de barras$")
+    time.sleep(4)
+    adb("shell", "input", "keyevent", "BACK")
+    time.sleep(2)
+    tap(r"(?i)código|números")
+    adb("shell", "input", "text", "3017620422003")
+    adb("shell", "input", "keyevent", "66")
+    time.sleep(12)
+    shot(f"{label}-producto")
+    print(f"{label}, producto:", [t for t, _ in nodes() if t][:14])
+    start()
+    tap(r"^Agregar comida$")
+    tap(r"Usar foto, texto o voz")
+    tap(r"^Código de acceso$")
+    adb("shell", "input", "text", "incorrecto")
+    adb("shell", "input", "keyevent", "66")
+    x, y = find(r"no es válido|No hay conexión|no pudo responder|todavía no tiene")
+    text = [t for t, _ in nodes() if re.search(r"no es válido|No hay conexión|no pudo responder|todavía no tiene", t)]
+    shot(f"{label}-servidor")
+    print(f"{label}, servidor:", text)
+    if not any("no es válido" in t for t in text):
+        log = adb("logcat", "-d")
+        print("\n".join([l[:300] for l in log.splitlines() if re.search(r"(?i)exception|CapacitorHttp|authenti", l)][-15:]))
+        return False
+    return True
+
+
 old, new = sys.argv[1:3]
 for f in (old, new):
     print(f, f"{os.path.getsize(f) / 1e6:.1f} MB")
@@ -76,6 +107,9 @@ tap(r"^Agregar$")
 find(r"Tortilla de maíz")
 shot("publicada")
 times("publicada")
+adb("shell", "pm", "grant", APP, "android.permission.CAMERA")
+print("red:", adb("shell", "ping -c 2 -W 3 platilandia.vercel.app", check=False).strip().splitlines()[-2:])
+antes = online("publicada")
 
 adb("logcat", "-c")
 adb("install", "-r", new)
@@ -100,17 +134,9 @@ time.sleep(2)
 shot("al-volver")
 print("ok: el lector abre y regresa")
 
-start()
-tap(r"^Agregar comida$")
-tap(r"Usar foto, texto o voz")
-tap(r"Código de acceso")
-adb("shell", "input", "text", "incorrecto")
-adb("shell", "input", "keyevent", "BACK")
-time.sleep(1)
-tap(r"^Continuar$")
-find(r"no es válido")
-shot("servidor")
-print("ok: habla con el servidor")
+ahora = online("nueva")
+assert ahora or not antes, "FALLO: la nueva no se conecta y la publicada sí"
+print("internet:", "ok" if ahora else "tampoco funcionaba en la publicada")
 
 start()
 tap(r"^Ajustes$")

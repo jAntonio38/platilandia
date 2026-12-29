@@ -51,6 +51,7 @@ jobs:
           GITHUB_RUN_NUMBER=900000 ./gradlew assembleRelease --no-daemon
 
       - name: Android virtual
+        shell: bash # con pipefail: si la prueba falla, se nota
         run: |
           # El resultado sale también como aviso en la página de la prueba.
           avisar() { { echo "::$1 title=Android virtual::$(tail -c 6000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; } ; }
