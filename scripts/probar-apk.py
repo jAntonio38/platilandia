@@ -95,6 +95,23 @@ def online(label):
     return True
 
 
+def server(label, times):
+    """El servidor de la IA, varias veces y siempre como primera conexión tras abrir la app."""
+    good = 0
+    for _ in range(times):
+        start()
+        tap(r"^Agregar comida$")
+        tap(r"Usar foto, texto o voz")
+        tap(r"^Código de acceso$")
+        adb("shell", "input", "text", "incorrecto")
+        adb("shell", "input", "keyevent", "66")
+        rx = r"no es válido|No hay conexión|no pudo responder|todavía no tiene"
+        find(rx)
+        good += any("no es válido" in t for t, _ in nodes())
+    print(f"{label}, servidor: {good} de {times}")
+    return good
+
+
 old, new = sys.argv[1:3]
 for f in (old, new):
     print(f, f"{os.path.getsize(f) / 1e6:.1f} MB")
@@ -109,6 +126,7 @@ shot("publicada")
 times("publicada")
 adb("shell", "pm", "grant", APP, "android.permission.CAMERA")
 print("red:", adb("shell", "ping -c 2 -W 3 platilandia.vercel.app", check=False).strip().splitlines()[-2:])
+server("publicada", 6)
 antes = online("publicada")
 
 adb("logcat", "-c")
@@ -134,7 +152,9 @@ time.sleep(2)
 shot("al-volver")
 print("ok: el lector abre y regresa")
 
+seguidas = server("nueva", 12)
 ahora = online("nueva")
+assert seguidas >= 11, "FALLO: la nueva pierde la conexión"
 assert ahora or not antes, "FALLO: la nueva no se conecta y la publicada sí"
 print("internet:", "ok" if ahora else "tampoco funcionaba en la publicada")
 
