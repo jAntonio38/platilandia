@@ -140,7 +140,8 @@ times("nueva")
 print("día al registrar y ahora:", day, today())
 if today() != day:
     tap(r"^Día anterior$")  # pasó la medianoche durante la prueba
-find(r"Tortilla de maíz")
+# Se miran las calorías del plato: según la hora, la comida puede quedar más abajo de lo que se ve.
+find(r"Te quedan 1[,.]?939 calorías")
 shot("nueva-con-datos")
 print("ok: se instala encima y conserva los datos")
 
