@@ -16,6 +16,10 @@ def adb(*a, check=True, binary=False):
     return r.stdout if binary else r.stdout.decode(errors="replace")
 
 
+def today():
+    return adb("shell", "date", "+%F").strip()
+
+
 def shot(name):
     global shots
     shots += 1
@@ -123,6 +127,7 @@ tap(r"^🫓? ?Tortilla de maíz|Tortilla de maíz")
 tap(r"^Agregar$")
 find(r"Tortilla de maíz")
 shot("publicada")
+day = today()
 times("publicada")
 adb("shell", "pm", "grant", APP, "android.permission.CAMERA")
 print("red:", adb("shell", "ping -c 2 -W 3 platilandia.vercel.app", check=False).strip().splitlines()[-2:])
@@ -132,6 +137,9 @@ antes = online("publicada")
 adb("logcat", "-c")
 adb("install", "-r", new)
 times("nueva")
+print("día al registrar y ahora:", day, today())
+if today() != day:
+    tap(r"^Día anterior$")  # pasó la medianoche durante la prueba
 find(r"Tortilla de maíz")
 shot("nueva-con-datos")
 print("ok: se instala encima y conserva los datos")
